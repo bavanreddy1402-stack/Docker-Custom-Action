@@ -5,7 +5,7 @@ inputs:
   spec-file:
     description: "Path to the openapi.json file"
     required: true
-    default: openapi.json
+    default: "openapi.json"
   bucket-name:
     description: "S3 bucket name to upload to"
     required: true
@@ -14,8 +14,8 @@ inputs:
     required: true
 
 outputs:
-  swagger-url:
-    description: "Public URL to host the swagger url"
+  swagger_url:
+    description: "Public URL to the hosted Swagger UI"
     value: ${{ steps.upload.outputs.swagger_url }}
 
 runs:
