@@ -1,0 +1,102 @@
+name: CI
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    outputs:
+      tests_status: ${{ steps.setup_and_test.outputs.tests_status }}
+      build_version: ${{ steps.setup_and_test.outputs.build_version }}
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup and test
+        id: setup_and_test
+        uses: ./.github/actions/setup-and-test
+        with:
+          python-version: "3.14"
+
+  docs:
+    runs-on: ubuntu-latest
+    needs: test
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    outputs:
+      swagger_url: ${{ steps.deploy_docs.outputs.swagger_url }}
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Generate OpenAPI spec
+        run: python generate_openapi.py
+
+      - name: Deploy Swagger UI to S3
+        id: deploy_docs
+        uses: ./.github/actions/deploy-swagger-s3
+        with:
+          spec-file: openapi.json
+          bucket-name: ${{ secrets.S3_BUCKET_NAME }}
+          aws-region: ${{ secrets.AWS_REGION }}
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+
+      - name: Print Swagger URL
+        run: |
+          echo "📘 API Docs available at: ${{ steps.deploy_docs.outputs.swagger_url }}"
+          echo "### 📘 [Open Swagger UI](${{ steps.deploy_docs.outputs.swagger_url }})" >> "$GITHUB_STEP_SUMMARY"
+
+  docker:
+    runs-on: ubuntu-latest
+    needs: test
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Log in to Docker Hub
+        uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      - name: Build and push Docker image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          tags: |
+            ${{ secrets.DOCKERHUB_USERNAME }}/fastapi-demo:latest
+            ${{ secrets.DOCKERHUB_USERNAME }}/fastapi-demo:${{ needs.test.outputs.build_version }}
+
+  deploy:
+    runs-on: ubuntu-latest
+    needs: [test, docker, docs]
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+
+    steps:
+      - name: Simulate deployment
+        run: |
+          echo "🚀 Deploying image: ${{ secrets.DOCKERHUB_USERNAME }}/fastapi-demo:${{ needs.test.outputs.build_version }}"
+          echo "📘 Docs: ${{ needs.docs.outputs.swagger_url }}"

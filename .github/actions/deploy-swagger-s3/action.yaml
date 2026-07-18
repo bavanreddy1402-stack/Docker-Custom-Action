@@ -1,0 +1,27 @@
+name: "Deploy Swagger UI to S3"
+description: "Uploads an OpenAPI spec + Swagger UI page to an S3 bucket and outputs the hosted URL"
+
+inputs:
+  spec-files:
+    description: "Path to the openapi.json file"
+    required: true
+    default: openapi.json
+  bucket-name:
+    description: "S3 bucket name to upload to"
+    required: true
+  aws-region:
+    description: "AWS region of the bucket"
+    required: true
+
+outputs:
+  swagger-url:
+    description: "Public URL to host the swagger url"
+    value: ${{ steps.upload.outputs.swagger_url }}
+
+runs:
+  using: "docker"
+  image: "Dockerfile"
+  args:
+    - ${{ inputs.spec-file }}
+    - ${{ inputs.bucket-name }}
+    - ${{ inputs.aws-region }}
