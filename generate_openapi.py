@@ -1,7 +1,7 @@
 import json
 from main import app
 
-with open("openapi.json","w") as f:
-    json.dumps(app.openapi(),f)
+with open("openapi.json", "w") as f:
+    json.dump(app.openapi(), f)
 
-print("openapi.json successfully generated")
+print("openapi.json generated successfully")
