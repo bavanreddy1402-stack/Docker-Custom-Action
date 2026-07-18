@@ -98,5 +98,5 @@ jobs:
     steps:
       - name: Simulate deployment
         run: |
-          echo "🚀 Deploying image: ${{ secrets.DOCKERHUB_USERNAME }}/fastapi-demo:${{ needs.test.outputs.build_version }}"
+          echo "🚀 Deploying image: ${{ secrets.DOCKERHUB_USERNAME }}/fastapi-demo1:${{ needs.test.outputs.build_version }}"
           echo "📘 Docs: ${{ needs.docs.outputs.swagger_url }}"
