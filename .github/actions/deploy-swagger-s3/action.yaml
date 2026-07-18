@@ -2,7 +2,7 @@ name: "Deploy Swagger UI to S3"
 description: "Uploads an OpenAPI spec + Swagger UI page to an S3 bucket and outputs the hosted URL"
 
 inputs:
-  spec-files:
+  spec-file:
     description: "Path to the openapi.json file"
     required: true
     default: openapi.json
