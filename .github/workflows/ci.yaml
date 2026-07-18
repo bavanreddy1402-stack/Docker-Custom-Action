@@ -87,8 +87,8 @@ jobs:
           context: .
           push: true
           tags: |
-            ${{ secrets.DOCKERHUB_USERNAME }}/fastapi-demo:latest
-            ${{ secrets.DOCKERHUB_USERNAME }}/fastapi-demo:${{ needs.test.outputs.build_version }}
+            ${{ secrets.DOCKERHUB_USERNAME }}/fastapi-demo1:latest
+            ${{ secrets.DOCKERHUB_USERNAME }}/fastapi-demo1:${{ needs.test.outputs.build_version }}
 
   deploy:
     runs-on: ubuntu-latest
